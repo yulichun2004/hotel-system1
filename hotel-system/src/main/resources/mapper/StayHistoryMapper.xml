@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.StayHistoryMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.StayHistory">
+        SELECT stay_history.*
+        FROM stay_history
+        <include refid="queryConditions"/>
+        ORDER BY stay_history.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(stay_history.id) FROM stay_history
+        <include refid="queryConditions"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.hotelId != null">
+                and stay_history.hotel_id = #{query.hotelId}
+            </if>
+            <if test="query.status != null and query.status.trim() != ''">
+                and stay_history.status  LIKE CONCAT('%', #{query.status}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.StayHistory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stay_history
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="checkinTime != null">checkin_time,</if>
+            <if test="checkoutTime != null">checkout_time,</if>
+            <if test="status != null">status,</if>
+            <if test="payId != null">pay_id,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="checkinTime != null">#{checkinTime},</if>
+            <if test="checkoutTime != null">#{checkoutTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="payId != null">#{payId},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.StayHistory">
+        UPDATE stay_history
+        <set>
+            <if test="userId != null">
+             user_id = #{userId},
+            </if>
+            <if test="hotelId != null">
+             hotel_id = #{hotelId},
+            </if>
+            <if test="roomId != null">
+             room_id = #{roomId},
+            </if>
+            <if test="checkinTime != null">
+             checkin_time = #{checkinTime},
+            </if>
+            <if test="checkoutTime != null">
+             checkout_time = #{checkoutTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="payId != null">
+                pay_id = #{payId},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM stay_history
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectByYearMothCheckIn"  resultType="map">
+        SELECT
+            DATE_FORMAT(STR_TO_DATE(checkin_time, '%Y-%m-%d'), '%Y-%m-%d') AS name,
+            COUNT(*) AS value
+        FROM
+            stay_history
+        WHERE
+            1=1
+           and checkin_time LIKE CONCAT('%', #{yearMonth}, '%')
+        GROUP BY name
+    </select>
+    <select id="selectByYearMothCheckOut"  resultType="map">
+        SELECT
+            DATE_FORMAT(STR_TO_DATE(checkin_time, '%Y-%m-%d'), '%Y-%m-%d') AS name,
+            COUNT(*) AS value
+        FROM
+            stay_history
+        WHERE
+            1=1
+        and status = '已结算'
+          and checkin_time LIKE CONCAT('%', #{yearMonth}, '%')
+        GROUP BY name
+    </select>
+</mapper>

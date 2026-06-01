@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.HotelMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.Hotel">
+        SELECT hotel.*
+        FROM hotel
+        <include refid="queryConditions"/>
+        ORDER BY hotel.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(hotel.id) FROM hotel
+        <include refid="queryConditions"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.name != null and query.name.trim() != ''">
+                and hotel.name LIKE CONCAT('%', #{query.name}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.Hotel" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO hotel
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="address != null">address,</if>
+            <if test="phone != null">phone,</if>
+            <if test="image != null">image,</if>
+            <if test="detail != null">detail,</if>
+            <if test="tab != null">tab,</if>
+            <if test="decorationTime != null">decoration_time,</if>
+            <if test="typeCode != null">type_code,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="address != null">#{address},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="image != null">#{image},</if>
+            <if test="detail != null">#{detail},</if>
+            <if test="tab != null">#{tab},</if>
+            <if test="decorationTime != null">#{decorationTime},</if>
+            <if test="typeCode != null">#{typeCode},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.Hotel">
+        UPDATE hotel
+        <set>
+            <if test="name != null">
+             name = #{name},
+            </if>
+            <if test="address != null">
+             address = #{address},
+            </if>
+            <if test="phone != null">
+             phone = #{phone},
+            </if>
+            <if test="image != null">
+             image = #{image},
+            </if>
+            <if test="detail != null">
+             detail = #{detail},
+            </if>
+            <if test="tab != null">
+             tab = #{tab},
+            </if>
+            <if test="decorationTime != null">
+             decoration_time = #{decorationTime},
+            </if>
+            <if test="typeCode != null">
+             type_code = #{typeCode},
+            </if>
+            <if test="createTime != null">
+             create_time = #{createTime},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM hotel
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>    
+</mapper>

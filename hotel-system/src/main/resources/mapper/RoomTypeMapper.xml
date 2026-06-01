@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.RoomTypeMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.RoomType">
+        SELECT room_type.*
+        FROM room_type
+        <include refid="queryConditions"/>
+        ORDER BY room_type.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(room_type.id) FROM room_type
+        <include refid="queryConditions"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.hotelId != null">
+                and room_type.hotel_id = #{query.hotelId}
+            </if>
+            <if test="query.name != null and query.name.trim() != ''">
+                and room_type.name LIKE CONCAT('%', #{query.name}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.RoomType" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO room_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="name != null">name,</if>
+            <if test="price != null">price,</if>
+            <if test="bedType != null">bed_type,</if>
+            <if test="area != null">area,</if>
+            <if test="maxOccupancy != null">max_occupancy,</if>
+            <if test="isWindow != null">is_window,</if>
+            <if test="image != null">image,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="price != null">#{price},</if>
+            <if test="bedType != null">#{bedType},</if>
+            <if test="area != null">#{area},</if>
+            <if test="maxOccupancy != null">#{maxOccupancy},</if>
+            <if test="isWindow != null">#{isWindow},</if>
+            <if test="image != null">#{image},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.RoomType">
+        UPDATE room_type
+        <set>
+            <if test="hotelId != null">
+                hotel_id = #{hotelId},
+            </if>
+            <if test="name != null">
+             name = #{name},
+            </if>
+            <if test="price != null">
+             price = #{price},
+            </if>
+            <if test="bedType != null">
+             bed_type = #{bedType},
+            </if>
+            <if test="area != null">
+             area = #{area},
+            </if>
+            <if test="maxOccupancy != null">
+             max_occupancy = #{maxOccupancy},
+            </if>
+            <if test="isWindow != null">
+             is_window = #{isWindow},
+            </if>
+            <if test="image != null">
+                image = #{image},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM room_type
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>    
+</mapper>

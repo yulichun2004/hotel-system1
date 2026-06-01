@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.VisitorMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.Visitor">
+        SELECT visitor.*
+        FROM visitor
+        <include refid="queryConditions"/>
+        ORDER BY visitor.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(visitor.id) FROM visitor
+        <include refid="queryConditions"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.hotelId != null">
+                and visitor.hotel_id =  #{query.hotelId}
+            </if>
+            <if test="query.name != null and query.name.trim() != ''">
+                and visitor.name  LIKE CONCAT('%', #{query.name}, '%')
+            </if>
+            <if test="query.phone != null and query.phone.trim() != ''">
+                and visitor.phone  LIKE CONCAT('%', #{query.phone}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.Visitor" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO visitor
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="name != null">name,</if>
+            <if test="idCard != null">id_card,</if>
+            <if test="phone != null">phone,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="visitTime != null">visit_time,</if>
+            <if test="leaveTime != null">leave_time,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="idCard != null">#{idCard},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="visitTime != null">#{visitTime},</if>
+            <if test="leaveTime != null">#{leaveTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.Visitor">
+        UPDATE visitor
+        <set>
+            <if test="hotelId != null">
+             hotel_id = #{hotelId},
+            </if>
+            <if test="name != null">
+             name = #{name},
+            </if>
+            <if test="idCard != null">
+             id_card = #{idCard},
+            </if>
+            <if test="phone != null">
+             phone = #{phone},
+            </if>
+            <if test="roomId != null">
+             room_id = #{roomId},
+            </if>
+            <if test="visitTime != null">
+             visit_time = #{visitTime},
+            </if>
+            <if test="leaveTime != null">
+             leave_time = #{leaveTime},
+            </if>
+            <if test="createTime != null">
+             create_time = #{createTime},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM visitor
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>    
+</mapper>

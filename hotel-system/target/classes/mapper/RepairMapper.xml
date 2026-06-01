@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.RepairMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.Repair">
+        SELECT repair.*
+        FROM repair
+        <include refid="queryConditions"/>
+        ORDER BY repair.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(repair.id) FROM repair
+        <include refid="queryConditions"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.hotelId != null ">
+                AND repair.hotel_id =   #{query.hotelId}
+            </if>
+            <if test="query.title != null and query.title.trim() != ''">
+                AND repair.title LIKE CONCAT('%', #{query.title}, '%')
+            </if>
+            <if test="query.content != null and query.content.trim() != ''">
+                AND repair.content LIKE CONCAT('%', #{query.content}, '%')
+            </if>
+            <if test="query.type != null and query.type.trim() != ''">
+                AND repair.type =  #{query.type}
+            </if>
+            <if test="query.urgencyLevel != null and query.urgencyLevel.trim() != ''">
+                AND repair.urgencyLevel =  #{query.urgencyLevel}
+            </if>
+            <if test="query.status != null and query.status.trim() != ''">
+                AND repair.status =  #{query.status}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.Repair" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO repair
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="requesterId != null">requester_id,</if>
+            <if test="relevanceId != null">relevance_id,</if>
+            <if test="title != null">title,</if>
+            <if test="content != null">content,</if>
+            <if test="type != null">type,</if>
+            <if test="urgencyLevel != null">urgency_level,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="requesterId != null">#{requesterId},</if>
+            <if test="relevanceId != null">#{relevanceId},</if>
+            <if test="title != null">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="type != null">#{type},</if>
+            <if test="urgencyLevel != null">#{urgencyLevel},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.Repair">
+        UPDATE repair
+        <set>
+            <if test="hotelId != null">
+             hotel_id = #{hotelId},
+            </if>
+            <if test="requesterId != null">
+             requester_id = #{requesterId},
+            </if>
+            <if test="relevanceId != null">
+             relevance_id = #{relevanceId},
+            </if>
+            <if test="title != null">
+             title = #{title},
+            </if>
+            <if test="content != null">
+             content = #{content},
+            </if>
+            <if test="type != null">
+             type = #{type},
+            </if>
+            <if test="urgencyLevel != null">
+             urgency_level = #{urgencyLevel},
+            </if>
+            <if test="status != null">
+             status = #{status},
+            </if>
+            <if test="createTime != null">
+             create_time = #{createTime},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM repair
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="selectByTypeIds"  resultType="int">
+        SELECT count(repair.id) FROM repair
+        where 1=1
+        <if test="ids!= null and ids.size()>0">
+            AND repair.relevance_id IN
+            <foreach item="typeId" collection="ids" open="(" separator="," close=")">
+                #{typeId}
+            </foreach>
+        </if>
+    </select>
+</mapper>

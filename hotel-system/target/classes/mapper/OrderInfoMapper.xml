@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.platform.mapper.OrderInfoMapper">
+    <!-- 分页查询 -->
+    <select id="queryPage"  resultType="com.project.platform.entity.OrderInfo">
+        SELECT order_info.*
+        FROM order_info
+        <include refid="queryConditions"/>
+        ORDER BY order_info.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+    <!-- 查询总数 -->
+    <select id="queryCount"  resultType="int">
+        SELECT count(order_info.id) FROM order_info
+        <include refid="queryConditions"/>
+    </select>
+    <!-- 查询条件 -->
+    <sql id="queryConditions">
+        <where>
+            <if test="query.id != null">
+                and order_info.id  =  #{query.hotelName}
+            </if>
+            <if test="query.hotelId != null">
+                and order_info.hotel_id  =  #{query.hotelId}
+            </if>
+            <if test="query.typeCode != null and query.typeCode.trim() != ''">
+                and order_info.type_code  =  #{query.typeCode}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 插入 -->
+    <insert id="insert" parameterType="com.project.platform.entity.OrderInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">hotel_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="roomTypeId != null">room_type_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="checkInDate != null">check_in_date,</if>
+            <if test="checkOutDate != null">check_out_date,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="typeCode != null">type_code,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="hotelId != null">#{hotelId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="roomTypeId != null">#{roomTypeId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="checkInDate != null">#{checkInDate},</if>
+            <if test="checkOutDate != null">#{checkOutDate},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="typeCode != null">#{typeCode},</if>
+        </trim>
+
+
+    </insert>
+
+    <!-- 更新 -->
+    <update id="updateById" parameterType="com.project.platform.entity.OrderInfo">
+        UPDATE order_info
+        <set>
+            <if test="hotelId != null">
+             hotel_id = #{hotelId},
+            </if>
+            <if test="userId != null">
+             user_id = #{userId},
+            </if>
+            <if test="roomTypeId != null">
+             room_type_id = #{roomTypeId},
+            </if>
+            <if test="roomId != null">
+             room_id = #{roomId},
+            </if>
+            <if test="checkInDate != null">
+             check_in_date = #{checkInDate},
+            </if>
+            <if test="checkOutDate != null">
+             check_out_date = #{checkOutDate},
+            </if>
+            <if test="totalAmount != null">
+             total_amount = #{totalAmount},
+            </if>
+            <if test="status != null">
+             status = #{status},
+            </if>
+            <if test="createTime != null">
+             create_time = #{createTime},
+            </if>
+            <if test="typeCode != null">
+                type_code = #{typeCode},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <!-- 根据ID列表删除 -->
+    <delete id="removeByIds">
+        DELETE FROM order_info
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <select id="selectByYearMoth"  resultType="map">
+        SELECT
+            DATE_FORMAT(STR_TO_DATE(check_in_date, '%Y-%m-%d'), '%Y-%m') AS name,
+            SUM(total_amount) AS value
+        FROM
+            order_info
+        WHERE
+            status IN ('已结算')
+        <if test="year!= null and year !=''">
+            AND check_in_date  LIKE CONCAT('%', #{year}, '%')
+        </if>
+          AND check_in_date IS NOT NULL
+          AND STR_TO_DATE(check_in_date, '%Y-%m-%d') IS NOT NULL
+        GROUP BY
+            DATE_FORMAT(STR_TO_DATE(check_in_date, '%Y-%m-%d'), '%Y-%m')
+        ORDER BY
+            name;
+    </select>
+</mapper>
